@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Rebuild data/words.js and data/puzzles.js.
+"""Rebuild words.js (and puzzles.js, only if it does not exist yet).
 
 Usage: build_dictionary.py PAROLEITALIANE_DIR LIBREOFFICE_IT_DIR FREQUENCY_IT_FULL OUT_DIR
 Needs the system hunspell library (libhunspell).
 """
-import ctypes, ctypes.util, json, random, re, sys, unicodedata
+import ctypes, ctypes.util, json, os, random, re, sys, unicodedata
 from collections import defaultdict
 
 PAROLE, HUN, FREQ, OUT = sys.argv[1:5]
@@ -46,24 +46,30 @@ for name in ("280000_parole_italiane", "660000_parole_italiane"):
     cands.update(read(f"{PAROLE}/paroleitaliane/{name}.txt"))
 cands.update(w for w, c in freq.items() if c >= 5)
 
-# Slurs and strong vulgarity: removed from the game altogether.
-CRUDE_STEMS = ("negr", "froci", "ricchion", "puttan", "mignott", "zoccol", "cazz", "incazz", "scazz",
-               "stronz", "merd", "smerd", "minchi", "coglion", "scoglionat", "fott", "strafott", "fancul",
-               "vaffan", "sborr", "sburr", "pompin", "culatton", "finocchion", "mongoloid", "zingaracc",
-               "handicappat", "incul")
-CRUDE_WORDS = set("troia troie troione figa fighe figata figate scopata scopate terrone terroni terrona".split())
-KEEP = ("negroni", "negromant", "zoccolo", "zoccoli", "zoccolett", "zoccolatur", "inculc", "pompinier")
+# Slurs are removed from the game altogether. Ordinary swearing is allowed.
+SLUR_STEMS = ("negr", "froci", "ricchion", "culatton", "finocchion", "mongoloid", "zingaracc", "handicappat")
+SLUR_WORDS = set("terrone terroni terrona".split())
+KEEP = ("negroni", "negromant")
+# Swear words that always count as main words.
+VULGAR = """cazzo cazzi cazzata cazzate cazzone cazzoni cazzuto incazzare incazzato incazzata incazzati
+ stronzo stronza stronzi stronze stronzata stronzate merda merde merdoso merdata coglione coglioni
+ coglionata fottere fottuto fottuta fottuti puttana puttane puttanata troia troie zoccola mignotta
+ minchia minchiata figa fighe figata culo scopare scopata pompino sborra sborrare vaffanculo fanculo
+ inculare inculata""".split()
+# Bestemmie, written as one word. Accepted as bonus words, never required.
+BESTEMMIE = """diocane diocan porcodio porcoddio dioporco diomaiale diobestia dioboia dioladro diomerda
+ diocanaglia porcocristo cristodio madonnaladra madonnaboia madonnacane madonnamaiala""".split()
 # Foreign words that are common in film subtitles: accepted, but never required.
 FOREIGN = set("stonehenge bear touche beer show book cool baby boss club star team tour shop love hello okay".split())
 
-def crude(n):
+def slur(n):
     if n.startswith(KEEP):
         return False
-    return n in CRUDE_WORDS or n.startswith(CRUDE_STEMS)
+    return n in SLUR_WORDS or n.startswith(SLUR_STEMS)
 
 forms = defaultdict(list)   # unaccented key -> [accented spellings]
 for w in cands:
-    if usable(w) and valid(w) and not crude(norm(w)):
+    if usable(w) and valid(w) and not slur(norm(w)):
         forms[norm(w)].append(w)
 
 common, extra = [], []
@@ -72,7 +78,10 @@ for key, vs in forms.items():
     total = sum(freq.get(v, 0) for v in vs)
     main = total >= MIN_COMMON and norm(vs[0])[-1] in "aeiou" and key not in FOREIGN
     (common if main else extra).append(vs[0])
-common.sort(key=norm); extra.sort(key=norm)
+bestemmie = [w for w in BESTEMMIE if usable(w)]
+swears = [w for w in VULGAR if usable(w)]
+common = sorted((set(common) - set(bestemmie)) | set(swears), key=norm)
+extra = sorted((set(extra) - set(common)) | set(bestemmie), key=norm)
 
 def mask(w):
     m = 0
@@ -136,7 +145,10 @@ with open(f"{OUT}/words.js", "w", encoding="utf-8") as f:
     f.write(header)
     f.write("window.PAROLE_COMUNI=" + json.dumps(" ".join(common), ensure_ascii=False) + ";\n")
     f.write("window.PAROLE_EXTRA=" + json.dumps(" ".join(extra), ensure_ascii=False) + ";\n")
-with open(f"{OUT}/puzzles.js", "w") as f:
-    f.write(header + "window.PUZZLES=" + json.dumps(ordered) + ";\n")
+    f.write("window.PAROLE_BESTEMMIE=" + json.dumps(" ".join(bestemmie)) + ";\n")
+# Keep an existing schedule, so that rebuilding the words never changes past or current puzzles.
+if not os.path.exists(f"{OUT}/puzzles.js"):
+    with open(f"{OUT}/puzzles.js", "w") as f:
+        f.write(header + "window.PUZZLES=" + json.dumps(ordered) + ";\n")
 print("common", len(common), "extra", len(extra), "options", len(options), "puzzles", len(ordered))
 print({k: v for k, v in sorted(use.items())})

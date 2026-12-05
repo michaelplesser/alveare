@@ -12,23 +12,23 @@ const T = {
   none:"Ancora nessuna parola. Prova con quattro lettere.",found:n=>n===1?"1 parola trovata":`${n} parole trovate`,pts:n=>n===1?"1 punto":`${n} punti`,
   next:(n,r)=>`Ancora ${n} per ${r}`,queen:"Hai trovato tutte le parole principali!",genius:n=>`Genio! Ti mancano ${n} parole per diventare Ape regina`,
   short:"Troppo corta: servono 4 lettere",center:"Manca la lettera centrale",bad:"Lettere non ammesse",dup:"Già trovata",unknown:"Non è nel dizionario",long:"Troppo lunga",
-  good:"Bene",great:"Ottima",wow:"Fantastica",pan:"Pangramma",bonusW:"Parola rara",
+  good:"Bene",great:"Ottima",wow:"Fantastica",pan:"Pangramma",bonusW:"Parola rara",oath:"Bestemmia",
   today:"Oggi",puzzle:n=>`Partita n. ${n}`,free:"Partita libera",random:"Partita a caso",backToday:"Torna a oggi",play:"Gioca",solutions:"Soluzioni",
   ranks:"Livelli",solTitle:"Soluzioni",solNote:(a,b)=>`Hai trovato ${a} delle ${b} parole principali.`,
   hintIntro:(w,p,q)=>`Parole principali: ${w}. Punti: ${p}. Pangrammi: ${q}.`,hintGrid:"Parole ancora da trovare, per iniziale e lunghezza",hintTwo:"Prime due lettere",total:"Tot.",
   copied:"Risultato copiato",
-  rules:`<p>Forma parole italiane con le sette lettere dell'alveare.</p><ul><li>Ogni parola ha almeno <b>4 lettere</b>.</li><li>Deve contenere la <b>lettera centrale</b> (gialla).</li><li>Le lettere si possono ripetere.</li><li>Gli accenti non contano: <i>citta</i> vale <i>città</i>.</li><li>Niente nomi propri, parole straniere con j, k, w, x, y, o volgarità.</li></ul><p><b>Punti:</b> 4 lettere valgono 1 punto; le parole più lunghe valgono 1 punto per lettera. Un <b>pangramma</b> usa tutte e sette le lettere e vale 7 punti in più. C'è sempre almeno un pangramma.</p><p>I livelli si calcolano sulle parole di uso comune. Le parole rare del dizionario sono accettate e danno punti bonus. Per <b>Ape regina</b> servono tutte le parole comuni.</p><p>Tastiera: scrivi le lettere, Invio per confermare, Spazio per mescolare.</p>`},
+  rules:`<p>Forma parole italiane con le sette lettere dell'alveare.</p><ul><li>Ogni parola ha almeno <b>4 lettere</b>.</li><li>Deve contenere la <b>lettera centrale</b> (gialla).</li><li>Le lettere si possono ripetere.</li><li>Gli accenti non contano: <i>citta</i> vale <i>città</i>.</li><li>Niente nomi propri, parole straniere con j, k, w, x, y, né insulti discriminatori. Parolacce e bestemmie (scritte in una sola parola) sono ammesse.</li></ul><p><b>Punti:</b> 4 lettere valgono 1 punto; le parole più lunghe valgono 1 punto per lettera. Un <b>pangramma</b> usa tutte e sette le lettere e vale 7 punti in più. C'è sempre almeno un pangramma.</p><p>I livelli si calcolano sulle parole di uso comune. Le parole rare del dizionario sono accettate e danno punti bonus. Per <b>Ape regina</b> servono tutte le parole comuni.</p><p>Tastiera: scrivi le lettere, Invio per confermare, Spazio per mescolare.</p>`},
  en:{hints:"Hints",days:"Other puzzles",help:"How to play",del:"Delete",enter:"Enter",share:"Share your result",credits:"Credits",az:"A–Z",recent:"Recent",
   legend:"Highlighted: panagrams. Green italics: rare bonus words. Tap a word for its definition.",
   none:"No words yet. Try a four-letter one.",found:n=>n===1?"1 word found":`${n} words found`,pts:n=>n===1?"1 point":`${n} points`,
   next:(n,r)=>`${n} more to reach ${r}`,queen:"You found every main word!",genius:n=>`Genius! ${n} words left to become Queen Bee (Ape regina)`,
   short:"Too short: 4 letters minimum",center:"Missing the centre letter",bad:"Letters not in the hive",dup:"Already found",unknown:"Not in the dictionary",long:"Too long",
-  good:"Good",great:"Great",wow:"Amazing",pan:"Panagram",bonusW:"Rare word",
+  good:"Good",great:"Great",wow:"Amazing",pan:"Panagram",bonusW:"Rare word",oath:"Blasphemy",
   today:"Today",puzzle:n=>`Puzzle no. ${n}`,free:"Free play",random:"Random puzzle",backToday:"Back to today",play:"Play",solutions:"Solutions",
   ranks:"Ranks",solTitle:"Solutions",solNote:(a,b)=>`You found ${a} of the ${b} main words.`,
   hintIntro:(w,p,q)=>`Main words: ${w}. Points: ${p}. Panagrams: ${q}.`,hintGrid:"Words still to find, by first letter and length",hintTwo:"First two letters",total:"Tot.",
   copied:"Result copied",
-  rules:`<p>Make Italian words from the seven letters in the hive.</p><ul><li>Words need at least <b>4 letters</b>.</li><li>They must use the <b>centre letter</b> (yellow).</li><li>Letters can be reused.</li><li>Accents are ignored: <i>citta</i> counts as <i>città</i>.</li><li>No proper names, foreign words with j, k, w, x, y, or vulgarities.</li></ul><p><b>Scoring:</b> a 4-letter word is 1 point; longer words score 1 point per letter. A <b>panagram</b> uses all seven letters and earns 7 extra points. There is always at least one.</p><p>Ranks are based on common words. Rare dictionary words are accepted for bonus points. <b>Ape regina</b> (Queen Bee) requires every common word.</p><p>Keyboard: type letters, Enter to submit, Space to shuffle.</p>`}
+  rules:`<p>Make Italian words from the seven letters in the hive.</p><ul><li>Words need at least <b>4 letters</b>.</li><li>They must use the <b>centre letter</b> (yellow).</li><li>Letters can be reused.</li><li>Accents are ignored: <i>citta</i> counts as <i>città</i>.</li><li>No proper names, foreign words with j, k, w, x, y, or slurs. Swear words and bestemmie (typed as one word) are allowed.</li></ul><p><b>Scoring:</b> a 4-letter word is 1 point; longer words score 1 point per letter. A <b>panagram</b> uses all seven letters and earns 7 extra points. There is always at least one.</p><p>Ranks are based on common words. Rare dictionary words are accepted for bonus points. <b>Ape regina</b> (Queen Bee) requires every common word.</p><p>Keyboard: type letters, Enter to submit, Space to shuffle.</p>`}
 };
 
 const mem = {};
@@ -40,6 +40,8 @@ const store = {
 let lang = store.get("lang") === "en" ? "en" : "it";
 const t = k => T[lang][k];
 const COMMON = window.PAROLE_COMUNI.split(" "), EXTRA = window.PAROLE_EXTRA.split(" ");
+
+const OATHS = new Set((window.PAROLE_BESTEMMIE || "").split(" "));
 
 const todayIndex = () => { const d = new Date(); return Math.max(0, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - FIRST_DAY) / 864e5)); };
 const dateOf = i => new Date(FIRST_DAY + i * 864e5).toLocaleDateString(lang === "it" ? "it-IT" : "en-GB", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"});
@@ -156,7 +158,7 @@ function submit() {
   const before = rankIndex();
   P.found.push(k); store.set("found." + P.letters, P.found);
   const n = points(k, P.letters), after = rankIndex();
-  const label = isPan(k, P.letters) ? t("pan") + "!" : !P.main.has(k) ? t("bonusW") + "!" : t(k.length >= 7 ? "wow" : k.length > 4 ? "great" : "good") + "!";
+  const label = OATHS.has(k) ? t("oath") + "!" : isPan(k, P.letters) ? t("pan") + "!" : !P.main.has(k) ? t("bonusW") + "!" : t(k.length >= 7 ? "wow" : k.length > 4 ? "great" : "good") + "!";
   const up = after > before ? ` ${RANKS[after][0]}!` : "";
   toast(`${label} +${n}${up}`, isPan(k, P.letters) || after >= 8 && up ? "great" : "good");
   input = ""; renderEntry(); renderProgress();
