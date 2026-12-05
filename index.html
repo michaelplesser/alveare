@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alveare</title>
+<meta name="description" content="Un gioco di parole italiane: sette lettere, una al centro. Quante parole riesci a trovare?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M25 7h50l25 43-25 43H25L0 50z' fill='%23f4c430' stroke='%231d3f8f' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Alveare</h1>
+    <p id="dateline"></p>
+  </div>
+  <nav>
+    <button class="link" id="btnHints" data-t="hints"></button>
+    <button class="link" id="btnDays" data-t="days"></button>
+    <button class="link" id="btnHelp" data-t="help"></button>
+    <button class="link" id="btnLang" lang="en"></button>
+  </nav>
+</header>
+
+<main>
+  <section class="progress" aria-live="polite">
+    <button id="btnRanks" class="rankline"><strong id="rank"></strong><span id="score"></span></button>
+    <div class="track" id="track"></div>
+    <p id="next"></p>
+  </section>
+
+  <section class="found">
+    <button id="foundToggle" aria-expanded="false" aria-controls="foundBody">
+      <span id="foundSummary"></span><span class="chev" aria-hidden="true"></span>
+    </button>
+    <div id="foundBody">
+      <div class="sort" role="group">
+        <button id="sortAz" data-t="az"></button>
+        <button id="sortNew" data-t="recent"></button>
+      </div>
+      <ul id="foundList"></ul>
+      <p class="legend" data-t="legend"></p>
+    </div>
+  </section>
+
+  <section class="play">
+    <div id="toast" role="status"></div>
+    <div id="entry" aria-live="off"></div>
+    <div id="hive"></div>
+    <div class="controls">
+      <button id="btnDel" data-t="del"></button>
+      <button id="btnShuffle" class="round" aria-label="Mescola"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 3v5h5M4 13a8 8 0 0 0 14 5l2-2M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="btnEnter" class="primary" data-t="enter"></button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="link" id="btnShare" data-t="share"></button>
+  <a href="crediti.txt" data-t="credits"></a>
+</footer>
+
+<dialog id="dlg">
+  <div class="dlghead"><h2 id="dlgTitle"></h2><form method="dialog"><button class="close" aria-label="Chiudi">×</button></form></div>
+  <div id="dlgBody"></div>
+</dialog>
+
+<script src="puzzles.js"></script>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

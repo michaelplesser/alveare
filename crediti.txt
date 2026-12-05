@@ -1,0 +1,14 @@
+# Credits and licences
+
+Alveare's word data is derived from these open sources:
+
+| Source | Used for | Licence |
+| --- | --- | --- |
+| Italian Hunspell dictionary, LibreItalia and earlier authors (https://github.com/LibreOffice/dictionaries, `it_IT`) | checking that each word is valid | GPL 3 (`LICENSE-dizionario-hunspell.txt`) |
+| paroleitaliane by Francesco Napoletano (https://github.com/napolux/paroleitaliane) | candidate words | MIT (`LICENSE-paroleitaliane.txt`) |
+| FrequencyWords by Hermit Dave, Italian 2018 (https://github.com/hermitdave/FrequencyWords) | deciding which words are common | CC BY-SA 4.0 (data) |
+
+The generated word list is distributed under the GPL 3.
+`build_dictionary.py` rebuilds `words.js` and `puzzles.js` from those sources. It is not needed to run the site.
+
+Alveare is an unofficial fan project, not affiliated with The New York Times.
