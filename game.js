@@ -12,7 +12,7 @@ const T = {
   none:"Ancora nessuna parola. Prova con quattro lettere.",found:n=>n===1?"1 parola trovata":`${n} parole trovate`,pts:n=>n===1?"1 punto":`${n} punti`,
   next:(n,r)=>`Ancora ${n} per ${r}`,queen:"Hai trovato tutte le parole principali!",genius:n=>`Genio! Ti mancano ${n} parole per diventare Ape regina`,
   short:"Troppo corta: servono 4 lettere",center:"Manca la lettera centrale",bad:"Lettere non ammesse",dup:"Già trovata",unknown:"Non è nel dizionario",long:"Troppo lunga",
-  good:"Bene",great:"Ottima",wow:"Fantastica",pan:"Pangramma",bonusW:"Parola rara",oath:"Bestemmia",
+  good:"Bene",great:"Ottima",wow:"Fantastica",pan:"Pangramma",bonusW:"Parola rara",oath:"Bestemmia",special:"Speciale bestemmie n.",specials:"Speciali bestemmie",specialNote:"In ognuna almeno un pangramma è una bestemmia, scritta in una sola parola. Qui le bestemmie contano per i livelli.",daily:"Partite quotidiane",
   today:"Oggi",puzzle:n=>`Partita n. ${n}`,free:"Partita libera",random:"Partita a caso",backToday:"Torna a oggi",play:"Gioca",solutions:"Soluzioni",
   ranks:"Livelli",solTitle:"Soluzioni",solNote:(a,b)=>`Hai trovato ${a} delle ${b} parole principali.`,
   hintIntro:(w,p,q)=>`Parole principali: ${w}. Punti: ${p}. Pangrammi: ${q}.`,hintGrid:"Parole ancora da trovare, per iniziale e lunghezza",hintTwo:"Prime due lettere",total:"Tot.",
@@ -23,7 +23,7 @@ const T = {
   none:"No words yet. Try a four-letter one.",found:n=>n===1?"1 word found":`${n} words found`,pts:n=>n===1?"1 point":`${n} points`,
   next:(n,r)=>`${n} more to reach ${r}`,queen:"You found every main word!",genius:n=>`Genius! ${n} words left to become Queen Bee (Ape regina)`,
   short:"Too short: 4 letters minimum",center:"Missing the centre letter",bad:"Letters not in the hive",dup:"Already found",unknown:"Not in the dictionary",long:"Too long",
-  good:"Good",great:"Great",wow:"Amazing",pan:"Panagram",bonusW:"Rare word",oath:"Blasphemy",
+  good:"Good",great:"Great",wow:"Amazing",pan:"Panagram",bonusW:"Rare word",oath:"Blasphemy",special:"Bestemmia special no.",specials:"Bestemmia specials",specialNote:"In each one, at least one panagram is a bestemmia, typed as one word. Here bestemmie count toward the ranks.",daily:"Daily puzzles",
   today:"Today",puzzle:n=>`Puzzle no. ${n}`,free:"Free play",random:"Random puzzle",backToday:"Back to today",play:"Play",solutions:"Solutions",
   ranks:"Ranks",solTitle:"Solutions",solNote:(a,b)=>`You found ${a} of the ${b} main words.`,
   hintIntro:(w,p,q)=>`Main words: ${w}. Points: ${p}. Panagrams: ${q}.`,hintGrid:"Words still to find, by first letter and length",hintTwo:"First two letters",total:"Tot.",
@@ -46,6 +46,7 @@ const OATHS = new Set((window.PAROLE_BESTEMMIE || "").split(" "));
 const todayIndex = () => { const d = new Date(); return Math.max(0, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - FIRST_DAY) / 864e5)); };
 const dateOf = i => new Date(FIRST_DAY + i * 864e5).toLocaleDateString(lang === "it" ? "it-IT" : "en-GB", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"});
 const lettersFor = i => window.PUZZLES[i % window.PUZZLES.length];
+const SPECIALS = window.SPECIALI || [];
 const points = (key, letters) => (key.length === 4 ? 1 : key.length) + (isPan(key, letters) ? 7 : 0);
 const isPan = (key, letters) => [...letters].every(c => key.includes(c));
 
@@ -62,18 +63,22 @@ function solve(letters) {
 let P, input = "", sort = "az", toastTimer;
 
 function load(mode, index) {
-  const letters = lettersFor(index);
+  const letters = mode === "special" ? SPECIALS[index] : lettersFor(index);
   P = {mode, index, letters, ...solve(letters), outer:[...letters.slice(1)]};
+  if (mode === "special") {            // here the bestemmie count as main words
+    for (const k of OATHS) if (P.extra.has(k)) { P.main.set(k, P.extra.get(k)); P.extra.delete(k); P.max += points(k, letters); }
+  }
   P.found = (store.get("found." + letters) || []).filter(k => P.main.has(k) || P.extra.has(k));
   shuffle(); input = "";
-  const hash = mode === "today" ? "" : mode === "day" ? "#g" + (index + 1) : "#x" + (index + 1);
+  const hash = mode === "today" ? "" : mode === "day" ? "#g" + (index + 1) : mode === "special" ? "#b" + (index + 1) : "#x" + (index + 1);
   try { history.replaceState(null, "", location.pathname + location.search + hash); } catch {}
   render();
 }
 function fromHash() {
-  const m = /^#([gx])(\d+)$/.exec(location.hash), today = todayIndex();
+  const m = /^#([gxb])(\d+)$/.exec(location.hash), today = todayIndex();
   if (m) {
     const i = +m[2] - 1;
+    if (m[1] === "b" && i >= 0 && i < SPECIALS.length) return load("special", i);
     if (m[1] === "g" && i >= 0 && i < today) return load("day", i);
     if (m[1] === "x" && i >= 0 && i < window.PUZZLES.length) return load("free", i);
   }
@@ -131,7 +136,7 @@ function render() {
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
   $("btnLang").textContent = lang === "it" ? "English" : "Italiano";
   $("btnLang").lang = lang === "it" ? "en" : "it";
-  $("dateline").textContent = P.mode === "free" ? `${t("free")} ${P.index + 1}` : `${dateOf(P.index)}, ${t("puzzle")(P.index + 1).toLowerCase()}`;
+  $("dateline").textContent = P.mode === "special" ? `${t("special")} ${P.index + 1}` : P.mode === "free" ? `${t("free")} ${P.index + 1}` : `${dateOf(P.index)}, ${t("puzzle")(P.index + 1).toLowerCase()}`;
   renderHive(); renderEntry(); renderProgress();
 }
 
@@ -158,7 +163,7 @@ function submit() {
   const before = rankIndex();
   P.found.push(k); store.set("found." + P.letters, P.found);
   const n = points(k, P.letters), after = rankIndex();
-  const label = OATHS.has(k) ? t("oath") + "!" : isPan(k, P.letters) ? t("pan") + "!" : !P.main.has(k) ? t("bonusW") + "!" : t(k.length >= 7 ? "wow" : k.length > 4 ? "great" : "good") + "!";
+  const label = OATHS.has(k) ? t("oath") + (isPan(k, P.letters) ? ", " + t("pan").toLowerCase() : "") + "!" : isPan(k, P.letters) ? t("pan") + "!" : !P.main.has(k) ? t("bonusW") + "!" : t(k.length >= 7 ? "wow" : k.length > 4 ? "great" : "good") + "!";
   const up = after > before ? ` ${RANKS[after][0]}!` : "";
   toast(`${label} +${n}${up}`, isPan(k, P.letters) || after >= 8 && up ? "great" : "good");
   input = ""; renderEntry(); renderProgress();
@@ -187,6 +192,10 @@ function showSolutions(i) {
   const keys = [...s.main.keys()].sort();
   openDlg(`${t("solTitle")}: ${dateOf(i)}`, `<p><b>${letters[0].toUpperCase()}</b> ${letters.slice(1).toUpperCase().split("").join(" ")}</p><p>${t("solNote")(keys.filter(k => got.has(k)).length, keys.length)}</p><ul class="words">${keys.map(k => `<li class="${got.has(k) ? "got" : "miss"}"><span class="${isPan(k,letters) ? "pan" : ""}">${s.main.get(k)}</span></li>`).join("")}</ul>`);
 }
+function specialList() {
+  if (!SPECIALS.length) return "";
+  return `<h3>${t("specials")}</h3><p>${t("specialNote")}</p><div class="row">${SPECIALS.map((_,i) => `<button class="btn" data-special="${i}" aria-label="${t("special")} ${i+1}">${i+1}</button>`).join("")}</div>`;
+}
 function showDays() {
   const today = todayIndex();
   let rows = "";
@@ -194,19 +203,20 @@ function showDays() {
     const l = lettersFor(i);
     rows += `<li><div>${i === today ? t("today") : dateOf(i)}<small><b>${l[0]}</b> ${l.slice(1)}</small></div><div class="row"><button class="btn" data-day="${i}">${t("play")}</button>${i < today ? `<button class="btn" data-sol="${i}">${t("solutions")}</button>` : ""}</div></li>`;
   }
-  openDlg(t("days"), `<div class="row"><button class="btn primary" data-random>${t("random")}</button>${P.mode !== "today" ? `<button class="btn" data-day="${today}">${t("backToday")}</button>` : ""}</div><ul class="daylist">${rows}</ul>`);
+  openDlg(t("days"), `<div class="row"><button class="btn primary" data-random>${t("random")}</button>${P.mode !== "today" ? `<button class="btn" data-day="${today}">${t("backToday")}</button>` : ""}</div>${specialList()}<h3>${t("daily")}</h3><ul class="daylist">${rows}</ul>`);
 }
 $("dlgBody").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.sol) return showSolutions(+b.dataset.sol);
   $("dlg").close();
   if (b.dataset.day) { const i = +b.dataset.day; load(i === todayIndex() ? "today" : "day", i); }
+  else if (b.dataset.special) load("special", +b.dataset.special);
   else if ("random" in b.dataset) load("free", Math.random() * window.PUZZLES.length | 0);
 };
 
 async function share() {
   const url = location.protocol.startsWith("http") ? "\n" + location.href : "";
-  const text = `Alveare, ${P.mode === "free" ? t("free") + " " + (P.index+1) : t("puzzle")(P.index+1)}\n${RANKS[rankIndex()][0]}: ${t("pts")(score())}, ${t("found")(P.found.length)}${url}`;
+  const text = `Alveare, ${P.mode === "special" ? t("special") + " " + (P.index+1) : P.mode === "free" ? t("free") + " " + (P.index+1) : t("puzzle")(P.index+1)}\n${RANKS[rankIndex()][0]}: ${t("pts")(score())}, ${t("found")(P.found.length)}${url}`;
   try { await navigator.clipboard.writeText(text); toast(t("copied"), "good"); }
   catch { openDlg(t("share"), `<p style="white-space:pre-wrap">${text}</p>`); }
 }
@@ -226,13 +236,13 @@ $("sortNew").onclick = () => { sort = "new"; renderProgress(); };
 
 document.addEventListener("keydown", e => {
   if ($("dlg").open || e.ctrlKey || e.metaKey || e.altKey) return;
-  const onControl = e.target.closest && e.target.closest("button,a");
+  const onControl = !input && e.target.closest && e.target.closest("button,a");   // mid-word, keys belong to the word
   if (e.key === "Enter") { if (onControl && e.target.matches(":focus-visible")) return; e.preventDefault(); submit(); }
   else if (e.key === "Backspace") { e.preventDefault(); input = input.slice(0,-1); renderEntry(); }
   else if (e.key === " ") { if (onControl && e.target.matches(":focus-visible")) return; e.preventDefault(); shuffle(); renderHive(); }
   else if (e.key.length === 1) {
     const c = norm(e.key.toLowerCase());
-    if (/^[a-z]$/.test(c)) { type(c); const cell = document.querySelector(`.cell[data-c="${c}"]`); if (cell) { cell.classList.add("hit"); setTimeout(() => cell.classList.remove("hit"), 100); } }
+    if (/^[a-z]$/.test(c)) { if (document.activeElement) document.activeElement.blur(); type(c); const cell = document.querySelector(`.cell[data-c="${c}"]`); if (cell) { cell.classList.add("hit"); setTimeout(() => cell.classList.remove("hit"), 100); } }
   }
 });
 // pointer clicks should not leave focus on a control, so Enter keeps submitting the word
