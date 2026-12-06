@@ -7,12 +7,12 @@ const norm = w => w.normalize("NFD").replace(/[̀-ͯ]/g, "");
 const RANKS = [["Uovo",0],["Larva",.02],["Pupa",.05],["Apina",.08],["Esploratrice",.15],["Bottinatrice",.25],["Operaia",.4],["Mielaia",.5],["Genio",.7],["Ape regina",1]];
 
 const T = {
- it:{hints:"Aiuti",days:"Altre partite",help:"Come si gioca",del:"Cancella",enter:"Invio",share:"Condividi il risultato",credits:"Crediti",az:"A–Z",recent:"Recenti",
+ it:{hints:"Aiuti",days:"Altre partite",help:"Regole",del:"Cancella",enter:"Invio",share:"Condividi il risultato",credits:"Crediti",az:"A–Z",recent:"Recenti",
   legend:"Evidenziate: pangrammi. Verdi in corsivo: parole rare (bonus). Tocca una parola per la definizione.",
   none:"Ancora nessuna parola. Prova con quattro lettere.",found:n=>n===1?"1 parola trovata":`${n} parole trovate`,pts:n=>n===1?"1 punto":`${n} punti`,
   next:(n,r)=>`Ancora ${n} per ${r}`,queen:"Hai trovato tutte le parole principali!",genius:n=>`Genio! Ti mancano ${n} parole per diventare Ape regina`,
   short:"Troppo corta: servono 4 lettere",center:"Manca la lettera centrale",bad:"Lettere non ammesse",dup:"Già trovata",unknown:"Non è nel dizionario",long:"Troppo lunga",
-  good:"Bene",great:"Ottima",wow:"Fantastica",pan:"Pangramma",bonusW:"Parola rara",oath:"Bestemmia",special:"Speciale bestemmie n.",specials:"Speciali bestemmie",specialNote:"In ognuna almeno un pangramma è una bestemmia, scritta in una sola parola. Qui le bestemmie contano per i livelli.",daily:"Partite quotidiane",
+  good:"Bene",great:"Ottima",wow:"Fantastica",pan:"Pangramma",bonusW:"Parola rara",oath:"Bestemmia",dark:"Tema scuro",light:"Tema chiaro",special:"Speciale bestemmie n.",specials:"Speciali bestemmie",specialNote:"In ognuna almeno un pangramma è una bestemmia, scritta in una sola parola. Qui le bestemmie contano per i livelli.",daily:"Partite quotidiane",
   today:"Oggi",puzzle:n=>`Partita n. ${n}`,free:"Partita libera",random:"Partita a caso",backToday:"Torna a oggi",play:"Gioca",solutions:"Soluzioni",
   ranks:"Livelli",solTitle:"Soluzioni",solNote:(a,b)=>`Hai trovato ${a} delle ${b} parole principali.`,
   hintIntro:(w,p,q)=>`Parole principali: ${w}. Punti: ${p}. Pangrammi: ${q}.`,hintGrid:"Parole ancora da trovare, per iniziale e lunghezza",hintTwo:"Prime due lettere",total:"Tot.",
@@ -23,7 +23,7 @@ const T = {
   none:"No words yet. Try a four-letter one.",found:n=>n===1?"1 word found":`${n} words found`,pts:n=>n===1?"1 point":`${n} points`,
   next:(n,r)=>`${n} more to reach ${r}`,queen:"You found every main word!",genius:n=>`Genius! ${n} words left to become Queen Bee (Ape regina)`,
   short:"Too short: 4 letters minimum",center:"Missing the centre letter",bad:"Letters not in the hive",dup:"Already found",unknown:"Not in the dictionary",long:"Too long",
-  good:"Good",great:"Great",wow:"Amazing",pan:"Panagram",bonusW:"Rare word",oath:"Blasphemy",special:"Bestemmia special no.",specials:"Bestemmia specials",specialNote:"In each one, at least one panagram is a bestemmia, typed as one word. Here bestemmie count toward the ranks.",daily:"Daily puzzles",
+  good:"Good",great:"Great",wow:"Amazing",pan:"Panagram",bonusW:"Rare word",oath:"Blasphemy",dark:"Dark mode",light:"Light mode",special:"Bestemmia special no.",specials:"Bestemmia specials",specialNote:"In each one, at least one panagram is a bestemmia, typed as one word. Here bestemmie count toward the ranks.",daily:"Daily puzzles",
   today:"Today",puzzle:n=>`Puzzle no. ${n}`,free:"Free play",random:"Random puzzle",backToday:"Back to today",play:"Play",solutions:"Solutions",
   ranks:"Ranks",solTitle:"Solutions",solNote:(a,b)=>`You found ${a} of the ${b} main words.`,
   hintIntro:(w,p,q)=>`Main words: ${w}. Points: ${p}. Panagrams: ${q}.`,hintGrid:"Words still to find, by first letter and length",hintTwo:"First two letters",total:"Tot.",
@@ -131,9 +131,11 @@ function renderProgress() {
   $("foundList").innerHTML = list.length ? list.map(k => `<li>${link(k)}</li>`).join("") : `<li class="empty">${t("none")}</li>`;
   $("sortAz").setAttribute("aria-pressed", sort === "az"); $("sortNew").setAttribute("aria-pressed", sort === "new");
 }
+function renderThemeButton() { $("btnTheme").textContent = t(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); }
 function render() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  renderThemeButton();
   $("btnLang").textContent = lang === "it" ? "English" : "Italiano";
   $("btnLang").lang = lang === "it" ? "en" : "it";
   $("dateline").textContent = P.mode === "special" ? `${t("special")} ${P.index + 1}` : P.mode === "free" ? `${t("free")} ${P.index + 1}` : `${dateOf(P.index)}, ${t("puzzle")(P.index + 1).toLowerCase()}`;
@@ -229,6 +231,14 @@ $("btnHints").onclick = showHints;
 $("btnDays").onclick = showDays;
 $("btnRanks").onclick = showRanks;
 $("btnShare").onclick = share;
+$("btnTheme").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; store.set("theme", next); renderThemeButton();
+};
+// until a choice is made, follow the device setting
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  if (!store.get("theme")) { document.documentElement.dataset.theme = e.matches ? "dark" : "light"; renderThemeButton(); }
+});
 $("btnLang").onclick = () => { lang = lang === "it" ? "en" : "it"; store.set("lang", lang); render(); };
 $("foundToggle").onclick = () => { const o = document.querySelector(".found").classList.toggle("open"); $("foundToggle").setAttribute("aria-expanded", o); };
 $("sortAz").onclick = () => { sort = "az"; renderProgress(); };

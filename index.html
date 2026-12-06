@@ -9,6 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>/* set the theme before the page draws, so dark mode does not flash white */
+(function(){var t;try{t=JSON.parse(localStorage.getItem("alveare.theme"))}catch(e){}
+if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t})();</script>
 </head>
 <body>
 <header>
@@ -20,6 +24,7 @@
     <button class="link" id="btnHints" data-t="hints"></button>
     <button class="link" id="btnDays" data-t="days"></button>
     <button class="link" id="btnHelp" data-t="help"></button>
+    <button class="link" id="btnTheme"></button>
     <button class="link" id="btnLang" lang="en"></button>
   </nav>
 </header>
